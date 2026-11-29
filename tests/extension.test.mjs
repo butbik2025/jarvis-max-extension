@@ -70,6 +70,50 @@ test('actual private/group routing, individual start registration, shared memory
   assert.equal(f.prompts.at(-1).recentConversation.length,1);
 });
 
+test('second group participant shares memory but cannot inherit owner or another bot privileges',async t=>{
+  const f=await fixture(t),r=await createRuntime(f.config,f);t.after(()=>r.stop());
+  await deliver(r.bot,event('owner-start','/start'));
+  await deliver(r.bot,event('first-start','/start',{actor:'8',chat:'-99',type:'chat'}));
+  const second=(id,text,options={})=>event(id,text,{actor:'9',chat:'-99',type:'chat',...options});
+  const before=f.sent.length;
+  await deliver(r.bot,second('pre-start','/remember FORBIDDEN-BEFORE-START'));
+  await deliver(r.bot,second('other-bot','/start@another_bot'));
+  await deliver(r.bot,second('bad-id','/start',{actor:'undefined'}));
+  const botStart=second('bot-start','/start');botStart.message.sender.is_bot=true;
+  await deliver(r.bot,botStart);
+  assert.equal(f.sent.length,before);assert.ok(!r.bot.groups.registered('-99','9'));
+  await deliver(r.bot,second('second-start','/start@nadia'));
+  assert.ok(r.bot.groups.registered('-99','9'));
+  await deliver(r.bot,second('second-note','/remember SECOND-MEMBER-4826'));
+  await deliver(r.bot,event('first-read','Recall shared note',{actor:'8',chat:'-99',type:'chat'}));
+  await deliver(r.bot,event('owner-read','Recall shared note'));
+  assert.ok(f.prompts.every(p=>p.memory.includes('SECOND-MEMBER-4826')));
+  assert.ok(f.prompts.every(p=>!p.memory.includes('FORBIDDEN-BEFORE-START')));
+  const count=f.prompts.length;
+  for(const cmd of ['/settings','/pause','/resume','/inbox retry x','/exec echo x','/secret','/logout'])
+    await deliver(r.bot,second('denied-'+cmd,cmd));
+  assert.equal(f.prompts.length,count);
+  assert.ok(f.sent.at(-1).text.includes('Настройки'));
+  await deliver(r.bot,second('stranger-dm','/start',{chat:'90',type:'dialog'}));
+  await deliver(r.bot,second('other-group','/remember CROSS-GROUP',{chat:'-100'}));
+  await deliver(r.bot,second('not-allowed','/start',{chat:'-101'}));
+  assert.equal(f.prompts.length,count);assert.equal(r.bot.ownerChatId,'70');
+  assert.ok(!r.bot.groups.registered('-100','9'));
+  await assert.rejects(r.bot.api.sendMessage('90','private leak'));
+  await assert.rejects(r.bot.api.sendMessage('-101','group leak'));
+  const callback=second('settings-button','');callback.update_type='message_callback';
+  callback.callback={user:{user_id:'9',first_name:'Second'},callback_id:'cb',payload:'settings'};
+  let callbackAnswer;const request=f.api.request;
+  f.api.request=async(method,path,opts)=>path==='/answers'?(callbackAnswer=opts.body.notification,{}):request(method,path,opts);
+  await deliver(r.bot,callback);assert.match(callbackAnswer,/владельцу/);
+  assert.equal(f.prompts.length,count);
+  await r.stop();const restarted=await createRuntime(f.config,f);t.after(()=>restarted.stop());
+  assert.ok(restarted.bot.groups.registered('-99','9'));
+  await deliver(restarted.bot,second('second-after-restart','Recall the shared note'));
+  assert.equal(f.prompts.at(-1).author.id,'9');
+  assert.ok(f.prompts.at(-1).memory.includes('SECOND-MEMBER-4826'));
+});
+
 test('voice is automatically transcribed, image/file/video paths are supplied safely, limits enforced',async t=>{
   const f=await fixture(t);f.config.asr='https://example.test/transcriptions';let speech=0;
   const r=await createRuntime(f.config,{...f,asr:async()=>{speech++;return 'LONG VOICE END-MARKER';}});t.after(()=>r.stop());

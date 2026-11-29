@@ -30,7 +30,7 @@ umask 077
 mkdir -p -- "$(dirname -- "$PREFIX")"
 STAGING=$(mktemp -d "$(dirname -- "$PREFIX")/.jarvis-max-install.XXXXXX")
 trap 'if [[ -n "${STAGING:-}" && -d "$STAGING" ]]; then rm -rf -- "$STAGING"; fi' EXIT
-FILES=(index.mjs package.json package-lock.json README.md INSTALL.md SKILL.md LICENSE NOTICE .env.example lib scripts deploy)
+FILES=(index.mjs package.json package-lock.json README.md INSTALL.md SKILL.md LICENSE NOTICE CHANGELOG.md .env.example lib scripts deploy)
 for name in "${FILES[@]}"; do cp -R -- "$SOURCE/$name" "$STAGING/"; done
 (cd -- "$STAGING" && npm ci --omit=dev --ignore-scripts --no-audit --no-fund && node --check index.mjs)
 # Do not merge into an existing directory, even if it appeared during npm ci.

@@ -1,0 +1,11 @@
+This independent extension was developed from NaDia's MAX transport work.
+Reused modules: max-api, bounded-download, max-update, max-group-access,
+max-inbox and max-bot. Their behavior is tested independently in this package.
+
+Integration target: Ntmib/jarvis-architect by Dmitry Ledovskikh
+https://github.com/Ntmib/jarvis-architect
+Examined revision: 22d648fd5eead744b86c7ca6349452b5220908a7 (2.1.0).
+This package does not include Jarvis bot/index.js or its personal template data.
+It is not an official release or endorsement by that project.
+
+grammY and transitive dependencies retain their respective licenses in npm.

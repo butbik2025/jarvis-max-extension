@@ -172,6 +172,20 @@ test('group comments never join media sent by another participant',async t=>{
   assert.ok(!f.prompts[1].currentMessage.includes('ONLY-ACTOR-8'));
 });
 
+test('generated image is uploaded through runtime to the originating group, not owner DM',async t=>{
+  const f=await fixture(t);let uploaded=0;
+  f.api.upload=async(type,input)=>{assert.equal(type,'image');assert.ok((await input.toRaw()).length>12);uploaded++;return{type:'image',payload:{token:'image-token'}};};
+  f.api.sendAttachment=async(chat,attachment,body)=>f.api.request('POST','/messages',{query:{chat_id:chat},body:{...body,attachments:[attachment]}});
+  const r=await createRuntime(f.config,{...f,agent:async()=>{
+    const dir=join(f.home,'.codex','generated_images');await mkdir(dir,{recursive:true});
+    await writeFile(join(dir,'drawing.png'),Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.alloc(16)]));return 'Рисунок готов.';
+  }});t.after(()=>r.stop());
+  await deliver(r.bot,event('start-images','/start',{actor:'8',chat:'-99',type:'chat'}));
+  await deliver(r.bot,event('draw','Нарисуй схему',{actor:'8',chat:'-99',type:'chat'}));
+  assert.equal(uploaded,1);assert.equal(f.sent.at(-1).chat,'-99');
+  assert.equal((await r.bot.inbox.records(['pending','processing','failed'])).length,0);
+});
+
 test('configuration rejects state aliasing Telegram, secret dirs, invalid IDs and production polling',async t=>{
   const f=await fixture(t);
   assert.equal((await loadConfig(f.env)).workspace,await (await import('node:fs/promises')).realpath(f.workspace));

@@ -6,7 +6,7 @@
 отдельной службой, а не через встроенный каталог плагинов. Для обычного
 пользователя проще передать агенту готовое поручение:
 
-> Установи https://github.com/butbik2025/jarvis-max-extension версии v0.2.0
+> Установи https://github.com/butbik2025/jarvis-max-extension версии v0.3.0
 > по INSTALL.md и SKILL.md. Сначала найди пользователя и workspace моего Jarvis.
 > Установи MAX отдельной службой, сохрани общую память. Telegram не меняй и не
 > перезапускай. Помоги настроить моего MAX-бота, HTTPS webhook и при необходимости
@@ -60,7 +60,7 @@ Jarvis и его локальный CLI-вход. Проверьте его home
 ## 2. Установить отдельный пакет
 
 ```bash
-git clone --branch v0.2.0 --depth 1 https://github.com/butbik2025/jarvis-max-extension.git
+git clone --branch v0.3.0 --depth 1 https://github.com/butbik2025/jarvis-max-extension.git
 cd jarvis-max-extension
 npm ci --ignore-scripts
 npm test

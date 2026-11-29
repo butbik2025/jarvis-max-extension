@@ -1,6 +1,6 @@
 {
   "name": "jarvis-max-extension",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Independent MAX channel for Ntmib/jarvis-architect, based on NaDia",

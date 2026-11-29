@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, readdir, rm, symlink } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawn } from 'node:child_process';
-import { createRuntime, transcribe } from '../lib/runtime.mjs';
+import { createRuntime, transcribe, splitText } from '../lib/runtime.mjs';
 import { loadConfig } from '../lib/config.mjs';
 import { runAgent, cliEnvironment } from '../lib/agent.mjs';
 import { MaxApi, parseMaxJson } from '../lib/max-api.mjs';
@@ -36,6 +36,12 @@ const event=(mid,text,{actor='7',chat='70',type='dialog',attachments}={})=>({upd
   message:{sender:{user_id:actor,first_name:'User '+actor},recipient:{chat_id:chat,chat_type:type},body:{mid,text,...(attachments?{attachments}:{})}}});
 async function settle(bot){for(let n=0;n<400;n++){if(!bot.busy)return;await new Promise(r=>setTimeout(r,5));}throw new Error('handler did not settle');}
 async function deliver(bot,e){await bot.accept(e);await settle(bot);}
+
+test('long Unicode answers fit MAX limits without breaking surrogate pairs',()=>{
+  const text='🙂'.repeat(5000)+'конец';const chunks=splitText(text);
+  assert.equal(chunks.join(''),text);assert.ok(chunks.every(p=>p.length<=3500));
+  assert.ok(chunks.every(p=>!/[\uD800-\uDBFF]$/.test(p)));
+});
 
 test('actual private/group routing, individual start registration, shared memory and Telegram immutability',async t=>{
   const f=await fixture(t),r=await createRuntime(f.config,f);t.after(()=>r.stop());

@@ -99,6 +99,35 @@ test('failed AI is parked and never automatically re-executed, operator retry re
   assert.equal((await r.bot.parked()).length,0);
 });
 
+test('MAX forwarding comment joins adjacent media without an extra AI call or losing durable events',async t=>{
+  const f=await fixture(t);f.config.asr='https://example.test/asr';
+  const r=await createRuntime(f.config,{...f,asr:async()=> 'Spoken number 8451'});t.after(()=>r.stop());
+  await Promise.all([
+    r.bot.accept(event('comment','Расшифруй аудио и назови число')),
+    r.bot.accept(event('forward','',{attachments:[{type:'audio',payload:{url:'https://media.test/audio'}}]})),
+  ]);
+  await settle(r.bot);await r.bot.drain();await settle(r.bot);
+  assert.equal(f.prompts.length,1);
+  assert.match(f.prompts[0].currentMessage,/Расшифруй аудио/);
+  assert.match(f.prompts[0].currentMessage,/8451/);
+  assert.equal((await r.bot.inbox.records(['pending','processing','failed'])).length,0);
+});
+
+test('group comments never join media sent by another participant',async t=>{
+  const f=await fixture(t);f.config.asr='https://example.test/asr';
+  const r=await createRuntime(f.config,{...f,asr:async()=> 'Audio from actor 9'});t.after(()=>r.stop());
+  await deliver(r.bot,event('start8','/start',{actor:'8',chat:'-99',type:'chat'}));
+  await deliver(r.bot,event('start9','/start',{actor:'9',chat:'-99',type:'chat'}));
+  await Promise.all([
+    r.bot.accept(event('comment8','Расшифруй аудио ONLY-ACTOR-8',{actor:'8',chat:'-99',type:'chat'})),
+    r.bot.accept(event('audio9','',{actor:'9',chat:'-99',type:'chat',attachments:[{type:'audio',payload:{url:'https://media.test/audio'}}]})),
+  ]);
+  await settle(r.bot);await r.bot.drain();await settle(r.bot);
+  assert.equal(f.prompts.length,2);
+  assert.equal(f.prompts[0].author.id,'8');assert.equal(f.prompts[1].author.id,'9');
+  assert.ok(!f.prompts[1].currentMessage.includes('ONLY-ACTOR-8'));
+});
+
 test('configuration rejects state aliasing Telegram, secret dirs, invalid IDs and production polling',async t=>{
   const f=await fixture(t);
   assert.equal((await loadConfig(f.env)).workspace,await (await import('node:fs/promises')).realpath(f.workspace));

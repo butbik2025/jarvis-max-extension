@@ -15,7 +15,7 @@ Jarvis и его локальный CLI-вход. Проверьте его home
 ## 2. Установить отдельный пакет
 
 ```bash
-git clone --branch v0.1.1 https://github.com/butbik2025/jarvis-max-extension.git
+git clone --branch v0.1.2 https://github.com/butbik2025/jarvis-max-extension.git
 cd jarvis-max-extension
 npm ci --ignore-scripts
 npm test

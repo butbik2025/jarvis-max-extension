@@ -108,6 +108,9 @@ test('configuration rejects state aliasing Telegram, secret dirs, invalid IDs an
   await assert.rejects(loadConfig({...f.env,NODE_ENV:'production'}));
   await assert.rejects(loadConfig({...f.env,MAX_ASR_URL:'http://remote.test/asr'}));
   await assert.rejects(loadConfig({...f.env,MAX_GROUP_CHAT_IDS:'-1,not-a-number'}));
+  assert.equal((await loadConfig({...f.env,MAX_WEBHOOK_URL:'https://example.test/jarvis-lab/webhook'})).webhookUrl,'https://example.test/jarvis-lab/webhook');
+  await assert.rejects(loadConfig({...f.env,MAX_WEBHOOK_URL:'https://user:secret@example.test/path'}));
+  await assert.rejects(loadConfig({...f.env,MAX_WEBHOOK_URL:'https://example.test/path?token=secret'}));
 });
 
 test('state identity cannot be reused for a different bot, owner or workspace',async t=>{

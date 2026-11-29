@@ -5,6 +5,7 @@ import { loadConfig } from './lib/config.mjs';
 import { createRuntime } from './lib/runtime.mjs';
 
 export async function main() {
+  const version=JSON.parse(await readFile(new URL('./package.json',import.meta.url),'utf8')).version;
   const config = await loadConfig();
   await mkdir(config.state,{recursive:true,mode:0o700});
   const lock = join(config.state,'process.lock');
@@ -16,7 +17,7 @@ export async function main() {
   process.once('SIGTERM',stop);process.once('SIGINT',stop);
   try {
     runtime = await createRuntime(config);
-    await runtime.bot.start({onStart:()=>console.info('Jarvis MAX 0.1.0 ready')});
+    await runtime.bot.start({onStart:()=>console.info(`Jarvis MAX ${version} ready`)});
   } finally {
     process.removeListener('SIGTERM',stop);process.removeListener('SIGINT',stop);
     await runtime?.stop();

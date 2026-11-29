@@ -15,7 +15,7 @@ Jarvis и его локальный CLI-вход. Проверьте его home
 ## 2. Установить отдельный пакет
 
 ```bash
-git clone --branch v0.1.0 https://github.com/butbik2025/jarvis-max-extension.git
+git clone --branch v0.1.1 https://github.com/butbik2025/jarvis-max-extension.git
 cd jarvis-max-extension
 npm ci --ignore-scripts
 npm test
@@ -38,7 +38,7 @@ npm run doctor
 
 Для production задайте webhook. Выберите свободный TCP-порт по реестру своего
 хоста и оставьте listener на `127.0.0.1`. Настройте существующий reverse proxy:
-публичный HTTPS `/max/webhook` → выбранный локальный порт, передавая без изменения
+публичный HTTPS URL с отдельным путём → `/max/webhook` выбранного локального порта, передавая без изменения
 POST body и `X-Max-Bot-Api-Secret`. Подтвердите доверие TLS штатным CA-файлом.
 Расширение само не меняет proxy/firewall и не выделяет фиксированный порт.
 

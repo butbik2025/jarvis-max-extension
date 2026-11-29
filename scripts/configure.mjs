@@ -33,7 +33,7 @@ try {
   const provider=await ask('AI provider','claude');
   const mode=await ask('Mode: webhook (production), polling (development)','webhook');
   const port=mode==='webhook'?await ask('Free registered local TCP port for reverse proxy'):'';
-  const url=mode==='webhook'?await ask('Public HTTPS webhook URL ending /max/webhook'):'';
+  const url=mode==='webhook'?await ask('Public HTTPS webhook URL (proxy must forward it to /max/webhook)'):'';
   const entries={MAX_BOT_TOKEN:token,MAX_ADMIN_ID:admin,MAX_GROUP_CHAT_IDS:groups,JARVIS_HOME:home,
     MAX_STATE_DIR:await ask('Separate MAX state directory',`${home}/.jarvis-max`),MAX_AI_PROVIDER:provider,
     MAX_UPDATES_MODE:mode,MAX_LISTEN_HOST:'127.0.0.1',MAX_LISTEN_PORT:port,MAX_WEBHOOK_URL:url,
